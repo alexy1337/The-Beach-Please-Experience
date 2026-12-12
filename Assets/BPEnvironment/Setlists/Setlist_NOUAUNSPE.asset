@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6c90c8a8f18eb914c92ad4b2916f6436, type: 3}
+  m_Name: Setlist_NOUAUNSPE
+  m_EditorClassIdentifier: Assembly-CSharp::ArtistSetlist
+  artistName: NOUA UNSPE
+  songs:
+  - {fileID: 32900000, guid: 1a83eb7eeed1c3c40b05b606d24bbda1, type: 3}
+  - {fileID: 32900000, guid: 9c1ea52b0cf83c143a22b4ba87f39e3e, type: 3}
+  - {fileID: 32900000, guid: 84c28a3506de4144cbc33e9cdda01d13, type: 3}

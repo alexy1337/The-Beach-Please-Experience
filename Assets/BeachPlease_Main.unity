@@ -2078,6 +2078,11 @@ Transform:
   - {fileID: 1190558344}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &204914933 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3965357736497986676, guid: 7a2c88dbdd7d942daa1758712019ca99, type: 3}
+  m_PrefabInstance: {fileID: 2053881675}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &214122061
 GameObject:
   m_ObjectHideFlags: 0
@@ -7232,7 +7237,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 860728087415357127, guid: 8db10eafc4af849d08f46b7a69c27da4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1761794182}
   m_SourcePrefab: {fileID: 100100000, guid: 8db10eafc4af849d08f46b7a69c27da4, type: 3}
 --- !u!1 &602859959
 GameObject:
@@ -15740,7 +15748,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2299929257188662355, guid: 21d57d33416299342b210d2e77f115a1, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2089087175}
   m_SourcePrefab: {fileID: 100100000, guid: 21d57d33416299342b210d2e77f115a1, type: 3}
 --- !u!4 &1272876766 stripped
 Transform:
@@ -21014,6 +21025,30 @@ MonoBehaviour:
       m_Calls: []
   m_SkinnedMeshRenderer: {fileID: 546380357}
   m_BlendShapeIndex: 0
+--- !u!1 &1761794180 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 860728087415357127, guid: 8db10eafc4af849d08f46b7a69c27da4, type: 3}
+  m_PrefabInstance: {fileID: 568099583}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1761794182
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1761794180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5a26fc7325691148b82e86fb830c0f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StageSetlist
+  artist: {fileID: 11400000, guid: 02f1f2413f80b63458ac75d195ebce29, type: 2}
+  mainScreen: {fileID: 0}
+  shuffle: 0
+  pauseBetweenSongs: 2
+  fullVolumeDistance: 15
+  silentDistance: 60
+  volume: 1
 --- !u!1 &1783572213
 GameObject:
   m_ObjectHideFlags: 0
@@ -23787,13 +23822,35 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3965357736497986676, guid: 7a2c88dbdd7d942daa1758712019ca99, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2053881677}
   m_SourcePrefab: {fileID: 100100000, guid: 7a2c88dbdd7d942daa1758712019ca99, type: 3}
 --- !u!4 &2053881676 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6992771345578042315, guid: 7a2c88dbdd7d942daa1758712019ca99, type: 3}
   m_PrefabInstance: {fileID: 2053881675}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &2053881677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 204914933}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5a26fc7325691148b82e86fb830c0f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StageSetlist
+  artist: {fileID: 11400000, guid: a232bf73d90cf4b4983e68ff1cbaceac, type: 2}
+  mainScreen: {fileID: 0}
+  shuffle: 0
+  pauseBetweenSongs: 2
+  fullVolumeDistance: 12
+  silentDistance: 35
+  volume: 1
 --- !u!1 &2059805418
 GameObject:
   m_ObjectHideFlags: 0
@@ -24146,6 +24203,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_HorizontalFit: 1
   m_VerticalFit: 0
+--- !u!1 &2089087174 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2299929257188662355, guid: 21d57d33416299342b210d2e77f115a1, type: 3}
+  m_PrefabInstance: {fileID: 1272876765}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2089087175
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2089087174}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e5a26fc7325691148b82e86fb830c0f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::StageSetlist
+  artist: {fileID: 11400000, guid: ac9158e173587ca4bbe5136131bc9c3b, type: 2}
+  mainScreen: {fileID: 0}
+  shuffle: 0
+  pauseBetweenSongs: 2
+  fullVolumeDistance: 12
+  silentDistance: 35
+  volume: 1
 --- !u!1 &2091727433
 GameObject:
   m_ObjectHideFlags: 0
