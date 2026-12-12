@@ -85,10 +85,10 @@ GROVE Retail Design and Aaditya Interior for aisle/gondola comparisons.
 - Product boxes are variants A–C; D–F were not present in the source backup.
 
 The fill pass merged the 400 fill objects and 2,112 product objects by material
-into 17 fill groups and 12 product groups. The committed master is **438
-objects**; the full FBX exports **435 objects**. Unity prefab/scene:
-**435 renderers**, **910 materials**, bounds center `(0, 2.12, 3.00)`,
-extents `(35.00, 2.55, 25.00)` (includes the 70 × 50 m plaza; the sales floor
+into 17 fill groups and 12 product groups. The committed master is **441
+objects**; the full FBX exports **437 objects**. Unity prefab/scene:
+**437 renderers**, **914 materials**, bounds center `(0, 2.41, 3.00)`,
+extents `(35.00, 2.84, 25.00)` (includes the 70 × 50 m plaza; the sales floor
 itself is 40 × 28 m).
 
 ## Files
@@ -97,7 +97,7 @@ itself is 40 × 28 m).
   showcase. This is the source of truth.
 - `Supermarket.blend1` — Blender backup of the previous master; the finalize
   script uses it only when the master is missing.
-- `Supermarket.fbx` — full showcase export for Unity (435 objects).
+- `Supermarket.fbx` — full showcase export for Unity (437 objects).
 - `FBX/*.fbx` — per-kit exports for modular use: floor/wall/ceiling panels,
   beams, ducts, light strips, gondola, endcap, fridge, chest freezer, checkout
   lane, doors, canopy, pallet, cart, basket, crate, two signs, and product
@@ -116,18 +116,21 @@ itself is 40 × 28 m).
 
 - `Assets/Prefabs/Environment/Supermarket.prefab` — full-model prefab.
 - `Assets/Scenes/Supermarket.unity` — preview scene: prefab instance,
-  `Main Camera` at `(0, 20, -55)`, and a directional light.
+  `Main Camera` at `(0, 3.0, -13.2)` looking toward `(0, 4.0, 1.4)`, an
+  `Overview Camera` at `(0, 20, -55)`, a directional light at `50,-30`, and an
+  `Interior Light` point at `(0, 3, -6)`. `Capture` writes
+  `/tmp/supermarket_unity.png` (interior) and `/tmp/supermarket_unity_exterior.png`.
 - `Assets/Editor/SupermarketPrefabBuilder.cs` — editor menu
   `Beach Please/Supermarket/Build prefab & scene`, `Inspect`, and `Verify`.
   The builder imports the FBX, creates the prefab, marks all renderers static
   for static batching, and saves the scene.
 
 Verified: `SupermarketVerify: scene=Assets/Scenes/Supermarket.unity,
-root=True, instance=True, renderers=435, camera=True, light=True`.
-Build log: `renderers=435, materials=910, bounds=Center (0, 2.12, 3.00),
-Extents (35, 2.55, 25)`.
+root=True, instance=True, renderers=437, camera=True, light=True`.
+Build log: `renderers=437, materials=914, bounds=Center (0, 2.41, 3.00),
+Extents (35, 2.84, 25)`.
 
-The full prefab is a **blockout**; 435 renderers / 910 materials is a practical
+The full prefab is a **blockout**; 437 renderers / 914 materials is a practical
 blockout count, but it is still not a final VR optimization target. Use the
 per-kit FBX files and a modular scene for final optimization, add LODs, and keep
 static batching enabled. The current scene is good for walking/blockout checks
