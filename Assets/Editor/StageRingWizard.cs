@@ -72,7 +72,8 @@ public static class StageRingBuilder
         // Ecrane video: fiecare grup de ecrane primeste imaginea dintr-un RenderTexture,
         // in care scrie un VideoPlayer. Pana pui un video, apare un gradient.
         var ringRT = GetRT("RT_RingVideo", 1024, 1024);
-        var wingRT = GetRT("RT_WingsVideo", 3840, 960);
+        var wingRT = GetRT("RT_WingsVideo", 1920, 1080);
+        wingRT.wrapMode = TextureWrapMode.Repeat;
         var ringScreen = UnlitMat("M_LED_RingScreen", RadialTexture());
         ringScreen.SetTexture("_BaseMap", ringRT);
         EditorUtility.SetDirty(ringScreen);
@@ -191,12 +192,9 @@ public static class StageRingBuilder
                 led.transform.localPosition = new Vector3(cx, baseY + tierH * 0.5f, z + 0.51f);
                 led.transform.localRotation = Quaternion.Euler(0, 180, 0);
                 led.transform.localScale = new Vector3(w - 0.2f, tierH - 0.15f, 1f);
-                // Fiecare ecran arata bucata lui din acelasi video, ca pe o scena reala:
-                // aripile impreuna formeaza o singura imagine lata (4:1).
-                float wallH = 3f * tierH + 2f * gap;
-                float xMin = Mathf.Min(x1, x2), xMax = Mathf.Max(x1, x2);
-                var tiling = new Vector2((xMax - xMin) / (2f * W), tierH / wallH);
-                var offset = new Vector2((W - xMax) / (2f * W), (baseY - h0) / wallH);
+                // Fiecare ecran arata clipul intreg (16:9): repetat pe ecranele late,
+                // decupat pe centru pe cele inguste.
+                WingPanelUV(led.transform.localScale.x, led.transform.localScale.y, out var tiling, out var offset);
                 led.GetComponent<Renderer>().sharedMaterial = PanelMat("M_LED_Wing_" + n, wingRT, tiling, offset);
                 led.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
 
@@ -468,6 +466,18 @@ public static class StageRingBuilder
         sv.placeholder = placeholder;
     }
 
+    // Clipul 16:9 intreg pe un panou de w x h: de cate ori incape pe latime
+    // (acceptand o mica deformare), altfel decupat pe centru.
+    internal static void WingPanelUV(float w, float h, out Vector2 tiling, out Vector2 offset)
+    {
+        const float video = 16f / 9f;
+        float a = w / h;
+        int copies = Mathf.Max(1, Mathf.RoundToInt(a / video));
+        if (copies > 1) { tiling = new Vector2(copies, 1f); offset = Vector2.zero; return; }
+        if (a < video) { float t = a / video; tiling = new Vector2(t, 1f); offset = new Vector2((1f - t) * 0.5f, 0f); }
+        else { float t = video / a; tiling = new Vector2(1f, t); offset = new Vector2(0f, (1f - t) * 0.5f); }
+    }
+
     static RenderTexture GetRT(string name, int w, int h)
     {
         var path = GenDir + "/" + name + ".renderTexture";
@@ -484,7 +494,7 @@ public static class StageRingBuilder
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (m == null)
         {
-            m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            m = new Material(Shader.Find(name.StartsWith("M_LED_") && Shader.Find("BeachPlease/LEDScreen") != null ? "BeachPlease/LEDScreen" : "Universal Render Pipeline/Unlit"));
             AssetDatabase.CreateAsset(m, path);
         }
         m.SetTexture("_BaseMap", tex);
@@ -541,7 +551,7 @@ public static class StageRingBuilder
         var path = GenDir + "/" + name + ".mat";
         var m = AssetDatabase.LoadAssetAtPath<Material>(path);
         if (m != null) return m;
-        m = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+        m = new Material(Shader.Find(name.StartsWith("M_LED_") && Shader.Find("BeachPlease/LEDScreen") != null ? "BeachPlease/LEDScreen" : "Universal Render Pipeline/Unlit"));
         m.SetTexture("_BaseMap", tex);
         m.SetColor("_BaseColor", Color.white);
         m.SetFloat("_Cull", 0f);
