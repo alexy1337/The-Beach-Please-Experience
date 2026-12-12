@@ -76,6 +76,16 @@ GROVE Retail Design and Aaditya Interior for aisle/gondola comparisons.
 - Entrance canopy, 12 m glass door wall, door frames, air curtain, cart corrals,
   alternating caution stripes, fascia sign, ceiling sign, ceiling beams/ducts/
   light strips, and a 40 × 28 m floor/ceiling panel grid.
+- **Second customer entrance** on the front wall bay x 14–18: 3.3 m glazed
+  opening, flat canopy on two posts, exterior and interior mats, sill. The real
+  store has two accesses (street side by day, festival side by night); this is
+  the second one, 14 m east of the main door.
+- **Back of house** behind the north wall, x 12–20, y 14.12–20.12 (48 m²):
+  sealed annex with a 1.6 m staff door from the north-east sales-floor
+  corridor, office with desk/cabinet, WC with pan and basin, two stockroom
+  racks, three pallets with cartons, and ceiling light strips. Matches the real
+  store's reception, goods storage, offices and toilets, which the blockout
+  previously omitted. Verified enclosed by raycast (0 escapes from 30 rays).
 - Generic service/seasonal fill: a bakery island at the center back, a produce
   crate island northwest, a deli glass case center-aisle, and a seasonal/beach
   island near the checkout with a shelf, umbrella, swim rings, beach ball,
