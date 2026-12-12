@@ -77,6 +77,24 @@ public static class SupermarketPrefabBuilder
         overviewGo.transform.SetPositionAndRotation(overviewPos, Quaternion.LookRotation(Vector3.zero - overviewPos, Vector3.up));
         overviewGo.transform.SetParent(root.transform, false);
 
+        // Front-left three-quarter view for the entrance/canopy/neutral sign.
+        var frontGo = new GameObject("Front Camera");
+        var front = frontGo.AddComponent<Camera>();
+        front.clearFlags = CameraClearFlags.Skybox;
+        front.fieldOfView = 50f;
+        var frontPos = new Vector3(0f, 3.5f, -65f);
+        frontGo.transform.SetPositionAndRotation(frontPos, Quaternion.LookRotation(new Vector3(0f, 2.0f, -14f) - frontPos, Vector3.up));
+        frontGo.transform.SetParent(root.transform, false);
+
+        // Lower side/central view for the floor and aisle depth.
+        var sideGo = new GameObject("Side Camera");
+        var side = sideGo.AddComponent<Camera>();
+        side.clearFlags = CameraClearFlags.Skybox;
+        side.fieldOfView = 55f;
+        var sidePos = new Vector3(-6f, 2.2f, -11f);
+        sideGo.transform.SetPositionAndRotation(sidePos, Quaternion.LookRotation(new Vector3(0f, 1.5f, 4f) - sidePos, Vector3.up));
+        sideGo.transform.SetParent(root.transform, false);
+
         var lightGo = new GameObject("Directional Light");
         var light = lightGo.AddComponent<Light>();
         light.type = LightType.Directional;
@@ -88,11 +106,38 @@ public static class SupermarketPrefabBuilder
         var interiorLightGo = new GameObject("Interior Light");
         var interiorLight = interiorLightGo.AddComponent<Light>();
         interiorLight.type = LightType.Point;
-        interiorLight.intensity = 8f;
+        interiorLight.intensity = 25f;
         interiorLight.range = 35f;
         interiorLight.shadows = LightShadows.None;
         interiorLightGo.transform.SetPositionAndRotation(new Vector3(0f, 3.0f, -6f), Quaternion.identity);
         interiorLightGo.transform.SetParent(root.transform, false);
+
+        var foregroundLightGo = new GameObject("Foreground Light");
+        var foregroundLight = foregroundLightGo.AddComponent<Light>();
+        foregroundLight.type = LightType.Point;
+        foregroundLight.intensity = 20f;
+        foregroundLight.range = 15f;
+        foregroundLight.shadows = LightShadows.None;
+        foregroundLightGo.transform.SetPositionAndRotation(new Vector3(0f, 2.5f, -12.5f), Quaternion.identity);
+        foregroundLightGo.transform.SetParent(root.transform, false);
+
+        var aisleLightLeftGo = new GameObject("Aisle Light Left");
+        var aisleLightLeft = aisleLightLeftGo.AddComponent<Light>();
+        aisleLightLeft.type = LightType.Point;
+        aisleLightLeft.intensity = 18f;
+        aisleLightLeft.range = 22f;
+        aisleLightLeft.shadows = LightShadows.None;
+        aisleLightLeftGo.transform.SetPositionAndRotation(new Vector3(-12f, 3f, -2f), Quaternion.identity);
+        aisleLightLeftGo.transform.SetParent(root.transform, false);
+
+        var aisleLightRightGo = new GameObject("Aisle Light Right");
+        var aisleLightRight = aisleLightRightGo.AddComponent<Light>();
+        aisleLightRight.type = LightType.Point;
+        aisleLightRight.intensity = 18f;
+        aisleLightRight.range = 22f;
+        aisleLightRight.shadows = LightShadows.None;
+        aisleLightRightGo.transform.SetPositionAndRotation(new Vector3(12f, 3f, -2f), Quaternion.identity);
+        aisleLightRightGo.transform.SetParent(root.transform, false);
 
         RenderSettings.ambientMode = AmbientMode.Trilight;
         RenderSettings.ambientSkyColor = new Color(0.55f, 0.6f, 0.7f);
@@ -173,7 +218,12 @@ public static class SupermarketPrefabBuilder
         var cam = GameObject.Find("Main Camera");
         var light = GameObject.Find("Directional Light");
         var interiorLight = GameObject.Find("Interior Light");
-        Debug.Log($"SupermarketVerify: scene={scene.path}, root={root != null}, instance={instance != null}, renderers={renderers.Length}, camera={cam != null}, light={light != null}, interiorLight={interiorLight != null}");
+        var foregroundLight = GameObject.Find("Foreground Light");
+        var frontCamera = GameObject.Find("Front Camera");
+        var sideCamera = GameObject.Find("Side Camera");
+        var aisleLightLeft = GameObject.Find("Aisle Light Left");
+        var aisleLightRight = GameObject.Find("Aisle Light Right");
+        Debug.Log($"SupermarketVerify: scene={scene.path}, root={root != null}, instance={instance != null}, renderers={renderers.Length}, camera={cam != null}, light={light != null}, interiorLight={interiorLight != null}, foregroundLight={foregroundLight != null}, frontCamera={frontCamera != null}, sideCamera={sideCamera != null}, aisleLights={aisleLightLeft != null && aisleLightRight != null}");
     }
 
     public static void Capture()
@@ -219,9 +269,47 @@ public static class SupermarketPrefabBuilder
             Object.Destroy(tex2);
         }
 
+        var frontGo = GameObject.Find("Front Camera");
+        if (frontGo != null)
+        {
+            var front = frontGo.GetComponent<Camera>();
+            var rt3 = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
+            front.targetTexture = rt3;
+            front.Render();
+
+            RenderTexture.active = rt3;
+            var tex3 = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex3.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex3.Apply();
+            File.WriteAllBytes("/tmp/supermarket_unity_front.png", tex3.EncodeToPNG());
+            front.targetTexture = null;
+
+            Object.Destroy(rt3);
+            Object.Destroy(tex3);
+        }
+
+        var sideGo = GameObject.Find("Side Camera");
+        if (sideGo != null)
+        {
+            var side = sideGo.GetComponent<Camera>();
+            var rt4 = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32);
+            side.targetTexture = rt4;
+            side.Render();
+
+            RenderTexture.active = rt4;
+            var tex4 = new Texture2D(w, h, TextureFormat.RGB24, false);
+            tex4.ReadPixels(new Rect(0, 0, w, h), 0, 0);
+            tex4.Apply();
+            File.WriteAllBytes("/tmp/supermarket_unity_side.png", tex4.EncodeToPNG());
+            side.targetTexture = null;
+
+            Object.Destroy(rt4);
+            Object.Destroy(tex4);
+        }
+
         Object.Destroy(rt);
         Object.Destroy(tex);
-        Debug.Log("SupermarketCapture: wrote /tmp/supermarket_unity.png and /tmp/supermarket_unity_exterior.png");
+        Debug.Log("SupermarketCapture: wrote /tmp/supermarket_unity.png, /tmp/supermarket_unity_exterior.png, /tmp/supermarket_unity_front.png and /tmp/supermarket_unity_side.png");
     }
 
     static Bounds? Union(Bounds a, Bounds b)

@@ -551,7 +551,7 @@ def build_showcase():
     # ceiling beams, ducts, lights along X
     for z in (-10, -5, 0, 5, 10):
         for i in range(10):
-            x = -18 + 4 + i * 4
+            x = -18 + i * 4
             duplicate("SM_Beam_4m", (x, z, H - 0.35), coll=show_coll)
             duplicate("SM_Duct_4m", (x, z + 0.75, H - 0.55), coll=show_coll)
             duplicate("SM_LightStrip_4m", (x, z, H - 0.18), coll=show_coll)
