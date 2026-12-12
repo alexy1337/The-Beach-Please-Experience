@@ -284,6 +284,7 @@ public class FestivalRoadEditor : Editor
         Part(container, "Becuri_Albe", Combine("Becuri_Albe", whiteParts), EmissiveMat("M_Road_BulbWhite", new Color(1f, 0.95f, 0.9f), 3f), baseName + "_Albe.asset", false);
         Part(container, "Ghirlande_Fir", Combine("Ghirlande_Fir", wireParts), LitMat("M_Road_Wire", new Color(0.05f, 0.05f, 0.05f), 0.3f, 0f), baseName + "_Fir.asset", false);
         Part(container, "Ghirlande_Becuri", Combine("Ghirlande_Becuri", garlandParts), EmissiveMat("M_Road_GarlandBulb", new Color(1f, 0.75f, 0.45f), 3f), baseName + "_Ghirlande.asset", false);
+        PoleColliders(container, poles, h);
 
         WriteState(road);
         AssetDatabase.SaveAssets();
@@ -292,6 +293,36 @@ public class FestivalRoadEditor : Editor
             EditorSceneManager.MarkSceneDirty(road.gameObject.scene);
             Debug.Log("Drum construit: " + road.name + ", " + total.ToString("0") + " m, " + poles.Count + " stalpi.");
         }
+    }
+
+    // Un CapsuleCollider pe obiectul Stalpi pentru fiecare stalp, ca jucatorul sa nu treaca prin ei.
+    // Se refac doar cand s-au schimbat (altfel deschiderea scenei ar marca-o mereu ca modificata).
+    static void PoleColliders(Transform container, List<Pole> poles, float h)
+    {
+        var stalpi = container.Find("Stalpi");
+        if (stalpi == null) return;
+        var toLocal = stalpi.worldToLocalMatrix;
+        var wanted = new List<Vector3>();
+        foreach (var pole in poles) wanted.Add(toLocal.MultiplyPoint3x4(pole.pos + Vector3.up * ((h + 0.2f) * 0.5f)));
+        float radius = 0.15f, height = h + 0.2f;
+
+        var existing = stalpi.GetComponents<CapsuleCollider>();
+        bool same = existing.Length == wanted.Count;
+        for (int i = 0; same && i < wanted.Count; i++)
+            same = (existing[i].center - wanted[i]).sqrMagnitude < 1e-6f
+                && Mathf.Approximately(existing[i].height, height) && Mathf.Approximately(existing[i].radius, radius);
+        if (same) return;
+
+        foreach (var c in existing) Object.DestroyImmediate(c);
+        foreach (var center in wanted)
+        {
+            var c = stalpi.gameObject.AddComponent<CapsuleCollider>();
+            c.direction = 1;
+            c.center = center;
+            c.radius = radius;
+            c.height = height;
+        }
+        EditorUtility.SetDirty(stalpi.gameObject);
     }
 
     static bool HasDuplicateId(FestivalRoad road)

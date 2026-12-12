@@ -284,7 +284,7 @@ public static class StageRingBuilder
         Box(foh.transform, "Platform", new Vector3(0, 0.2f, 0), new Vector3(4f, 0.4f, 4f), dark, true);
         Box(foh.transform, "Roof", new Vector3(0, 3.1f, 0), new Vector3(4.6f, 0.2f, 4.6f), dark, false);
         foreach (var c in new[] { new Vector2(-1.9f, -1.9f), new Vector2(1.9f, -1.9f), new Vector2(1.9f, 1.9f), new Vector2(-1.9f, 1.9f) })
-            Box(foh.transform, "Post", new Vector3(c.x, 1.7f, c.y), new Vector3(0.12f, 2.8f, 0.12f), ringMetal, false);
+            Box(foh.transform, "Post", new Vector3(c.x, 1.7f, c.y), new Vector3(0.12f, 2.8f, 0.12f), ringMetal, true);
         Box(foh.transform, "Desk", new Vector3(0, 0.85f, -0.8f), new Vector3(2.6f, 0.9f, 0.9f), dark, false);
         Box(foh.transform, "DeskScreens", new Vector3(0, 1.45f, -1.0f), new Vector3(2.2f, 0.4f, 0.05f), fohScreen, false);
 

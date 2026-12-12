@@ -2581,6 +2581,7 @@ GameObject:
   - component: {fileID: 5696448411853940284}
   - component: {fileID: 5363886512724652117}
   - component: {fileID: 2240293239710310028}
+  - component: {fileID: 3760516019378160623}
   m_Layer: 0
   m_Name: Post
   m_TagString: Untagged
@@ -2660,6 +2661,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &3760516019378160623
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1035897676127316311}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 0.99999994, z: 1}
+  m_Center: {x: 0, y: 0, z: 0.0000076293945}
 --- !u!1 &1057932127586253395
 GameObject:
   m_ObjectHideFlags: 0
@@ -13749,6 +13771,7 @@ GameObject:
   - component: {fileID: 7347104278925806849}
   - component: {fileID: 1361725358302653451}
   - component: {fileID: 8296956461056915089}
+  - component: {fileID: 73671396710680380}
   m_Layer: 0
   m_Name: Post
   m_TagString: Untagged
@@ -13828,6 +13851,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &73671396710680380
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5152824515575003650}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 0.99999994, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5161897984535395392
 GameObject:
   m_ObjectHideFlags: 0
@@ -14415,6 +14459,7 @@ GameObject:
   - component: {fileID: 1138480516336107719}
   - component: {fileID: 2401238399686981826}
   - component: {fileID: 4645383023773788942}
+  - component: {fileID: 1309779181204050024}
   m_Layer: 0
   m_Name: Post
   m_TagString: Untagged
@@ -14494,6 +14539,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &1309779181204050024
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5359710146036646576}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 0.99999994, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
 --- !u!1 &5388353803528200320
 GameObject:
   m_ObjectHideFlags: 0
@@ -15215,6 +15281,7 @@ GameObject:
   - component: {fileID: 7119475997866031434}
   - component: {fileID: 3952847582583521535}
   - component: {fileID: 7119787239495288575}
+  - component: {fileID: 2827527503770422177}
   m_Layer: 0
   m_Name: Post
   m_TagString: Untagged
@@ -15294,6 +15361,27 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!65 &2827527503770422177
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5705742581811421736}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 0.99999994, z: 1}
+  m_Center: {x: 0, y: 0, z: 0.0000076293945}
 --- !u!1 &5714277355613599707
 GameObject:
   m_ObjectHideFlags: 0

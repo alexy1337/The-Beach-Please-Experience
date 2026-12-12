@@ -32,6 +32,9 @@ public class StageSetlist : MonoBehaviour
     public float silentDistance = 60f;
     [Range(0f, 1f)] public float volume = 1f;
 
+    // Volumul de la silentDistance incolo (aproximativ -50 dB, nu se aude).
+    public const float FarVolume = 0.003f;
+
     readonly List<RenderTexture> mirrors = new List<RenderTexture>();
     readonly List<int> order = new List<int>();
     AudioSource speaker;
@@ -109,9 +112,18 @@ public class StageSetlist : MonoBehaviour
         speaker.playOnAwake = false;
         speaker.loop = false;
         speaker.spatialBlend = 1f;
-        speaker.rolloffMode = AudioRolloffMode.Linear;
         speaker.minDistance = fullVolumeDistance;
         speaker.maxDistance = silentDistance;
+        // Volum plin pana la fullVolumeDistance, apoi scade liniar pana la silentDistance.
+        // Nu ajunge chiar la zero (FarVolume nu se aude): Unity opreste de tot sursele mute,
+        // iar luminile (StageMusic) trebuie sa "auda" muzica si de departe.
+        float knee = Mathf.Clamp01(fullVolumeDistance / Mathf.Max(0.01f, silentDistance));
+        float slope = (FarVolume - 1f) / Mathf.Max(0.001f, 1f - knee);
+        speaker.rolloffMode = AudioRolloffMode.Custom;
+        speaker.SetCustomCurve(AudioSourceCurveType.CustomRolloff, new AnimationCurve(
+            new Keyframe(0f, 1f, 0f, 0f),
+            new Keyframe(knee, 1f, 0f, slope),
+            new Keyframe(1f, FarVolume, slope, 0f)));
         speaker.dopplerLevel = 0f;
         speaker.spread = 60f;
         speaker.volume = volume;
