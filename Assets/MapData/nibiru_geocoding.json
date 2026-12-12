@@ -1,0 +1,87 @@
+{
+  "source": "https://nibiru.net/en/map plus /en/location/* pages and OpenStreetMap/Nominatim",
+  "scraped_at": "2026-12-12T12:22:32",
+  "venue": {
+    "name": "Nibiru",
+    "type": "resort / events venue",
+    "address": "Strada Emil Costinescu 20, Costinești, 907090, Constanța, Romania (also given as Str. Henri Coandă)",
+    "latitude": 43.9642693,
+    "longitude": 28.6429977,
+    "osm_relation_way": "way 1366545872 (amenity=events_venue)",
+    "bounding_box": [
+      43.9616746,
+      43.966928,
+      28.6386665,
+      28.6475507
+    ],
+    "area_sqm_declared": 210000,
+    "note": "Resort sits between Costinești and Tuzla; open 24 Jun - 5 Sep 2027."
+  },
+  "location_lookups": [
+    {
+      "name": "Nibiru Promenade",
+      "query": "Nibiru Promenade Costinești, Constanța",
+      "result": "not found in OpenStreetMap",
+      "note": "Central resort area; 30+ restaurants; contains Center Stage",
+      "public_coordinates": null
+    },
+    {
+      "name": "Center Stage",
+      "query": "Center Stage Costinești, Constanța",
+      "result": "not found in OpenStreetMap",
+      "note": "Sublocation of Nibiru Promenade; main stage",
+      "public_coordinates": null
+    },
+    {
+      "name": "The Beer Garden",
+      "query": "The Beer Garden Costinești, Constanța",
+      "result": "not found in OpenStreetMap",
+      "note": "Berăria NIBIRU; ~1,000 seats; URSUS partnership",
+      "public_coordinates": null
+    },
+    {
+      "name": "Hype Play",
+      "query": "Hype Play Costinești, Constanța",
+      "result": "not found in OpenStreetMap",
+      "note": "Family playground; 3,500 m² per site / ~5,000 m² per Wikipedia; close to Promenade",
+      "public_coordinates": null
+    },
+    {
+      "name": "Amusement Park",
+      "query": "Amusement Park Costinești, Constanța",
+      "result": "not found in OpenStreetMap",
+      "note": "Open-air funfair by the sea, night music/lights",
+      "public_coordinates": null
+    },
+    {
+      "name": "Nibiru Arena",
+      "query": "Nibiru Arena Costinești, Constanța",
+      "result": "not found in OpenStreetMap",
+      "note": "Main open-air club/festival venue; ~30,000 capacity; central",
+      "public_coordinates": null
+    },
+    {
+      "name": "The Fool",
+      "query": "The Fool Costinești, Constanța",
+      "result": "not found in OpenStreetMap",
+      "note": "Stand-up comedy club, heart of resort",
+      "public_coordinates": null
+    }
+  ],
+  "discrepancies": [
+    {
+      "field": "Hype Play latitude/longitude in nibiru_locations.json",
+      "value": [
+        46.7712,
+        23.6236
+      ],
+      "problem": "That point is in Cluj-Napoca, Romania, roughly 501 km from the actual Nibiru venue in Costinești.",
+      "recommendation": "Treat as stale/incorrect; do not use for layout."
+    }
+  ],
+  "scale_hint": {
+    "declared_area_sqm": 210000,
+    "implied_side_if_square_m": 458,
+    "use": "Useful for sizing the Unity ground plane if the resort is roughly square."
+  }
+}
