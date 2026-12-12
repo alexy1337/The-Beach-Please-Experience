@@ -296,6 +296,57 @@ def make_doors(coll):
     return objs
 
 
+def make_gabled_roof(coll, wall_h=4.5, ridge_h=6.7):
+    """Builds the real-life Nibiru Lidl angular/gabled pitched roof and front/back gables."""
+    import bmesh
+
+    half_w = 20.0
+    half_d = 14.0
+    overhang = 0.45
+    rise = ridge_h - wall_h
+    pitch_angle = math.atan2(rise, half_w)
+    slope_len = math.hypot(half_w + overhang, rise)
+
+    # West and East sloped roof panels
+    for side, sign in (("West", -1.0), ("East", 1.0)):
+        cx = sign * (half_w * 0.5)
+        cz = wall_h + rise * 0.5 + 0.08
+        panel = box(
+            f"Roof_Pitch_{side}",
+            (slope_len, half_d * 2.0 + overhang * 2.0, 0.16),
+            (cx, 0.0, cz),
+            M["metal_black"],
+            coll,
+        )
+        panel.rotation_euler = (0.0, sign * pitch_angle, 0.0)
+
+    # Ridge cap
+    box("Roof_RidgeCap", (0.45, half_d * 2.0 + overhang * 2.0, 0.18), (0.0, 0.0, ridge_h + 0.09), M["yellow"], coll)
+
+    # Front and Back triangular gable walls
+    for label, y_pos in (("Front", -half_d), ("Back", half_d)):
+        mesh = bpy.data.meshes.new(f"Gable_{label}")
+        bm = bmesh.new()
+        t = 0.18
+        v0 = bm.verts.new((-half_w, y_pos - t * 0.5, wall_h))
+        v1 = bm.verts.new((half_w, y_pos - t * 0.5, wall_h))
+        v2 = bm.verts.new((0.0, y_pos - t * 0.5, ridge_h))
+        v3 = bm.verts.new((-half_w, y_pos + t * 0.5, wall_h))
+        v4 = bm.verts.new((half_w, y_pos + t * 0.5, wall_h))
+        v5 = bm.verts.new((0.0, y_pos + t * 0.5, ridge_h))
+        bm.faces.new((v0, v1, v2))
+        bm.faces.new((v5, v4, v3))
+        bm.faces.new((v0, v2, v5, v3))
+        bm.faces.new((v2, v1, v4, v5))
+        bm.faces.new((v1, v0, v3, v4))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(mesh)
+        bm.free()
+        obj = bpy.data.objects.new(f"Gable_{label}", mesh)
+        obj.data.materials.append(M["blue"])
+        coll.objects.link(obj)
+
+
 def make_canopy(coll):
     W, D, H = 12.0, 5.0, 3.5
     objs = []
@@ -555,6 +606,9 @@ def build_showcase():
             duplicate("SM_Beam_4m", (x, z, H - 0.35), coll=show_coll)
             duplicate("SM_Duct_4m", (x, z + 0.75, H - 0.55), coll=show_coll)
             duplicate("SM_LightStrip_4m", (x, z, H - 0.18), coll=show_coll)
+
+    # angular gabled roof (real-life Nibiru Lidl pitched silhouette)
+    make_gabled_roof(show_coll, wall_h=H, ridge_h=6.7)
 
     # entrance canopy and doors
     duplicate("SM_Canopy_8m", (0, -14 - 2.5, 0), coll=show_coll)
