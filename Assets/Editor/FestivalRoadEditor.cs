@@ -534,6 +534,81 @@ public class FestivalRoadEditor : Editor
         Debug.Log("Planeta pusa la " + pos + ". Mut-o cu unealta Move pe locul intrarii.");
     }
 
+    // Sterge din Assets/Generated/Roads mesh-urile (si fisierele de stare) pe care nu le mai foloseste
+    // nicio scena si niciun prefab din proiect, nici scenele deschise acum (chiar nesalvate).
+    // Fisierele merg in Recycle Bin, deci se pot recupera; si raman oricum in istoricul git.
+    [MenuItem("Beach Please/Curata asset-uri drumuri nefolosite")]
+    static void CleanUnusedRoadAssets()
+    {
+        var unused = FindUnusedRoadAssets(out long bytes);
+        if (unused.Count == 0)
+        {
+            EditorUtility.DisplayDialog("Curatare drumuri", "Nu exista asset-uri de drum nefolosite.", "OK");
+            return;
+        }
+        Debug.Log("Asset-uri de drum nefolosite (" + unused.Count + "):\n" + string.Join("\n", unused));
+        string mb = (bytes / (1024f * 1024f)).ToString("0.0");
+        if (!EditorUtility.DisplayDialog("Curatare drumuri",
+                unused.Count + " fisiere nefolosite (" + mb + " MB) in " + RoadDir + ".\n" +
+                "Lista completa e in Console.\n\nLe mut in Recycle Bin?", "Sterge", "Anuleaza"))
+            return;
+        var failed = new List<string>();
+        AssetDatabase.MoveAssetsToTrash(unused.ToArray(), failed);
+        if (failed.Count > 0) Debug.LogWarning("Nu am putut sterge:\n" + string.Join("\n", failed));
+        Debug.Log("Curatare drumuri: sterse " + (unused.Count - failed.Count) + " fisiere, " + mb + " MB.");
+    }
+
+    internal static List<string> FindUnusedRoadAssets(out long bytes)
+    {
+        bytes = 0;
+        var result = new List<string>();
+        if (!AssetDatabase.IsValidFolder(RoadDir)) return result;
+
+        // Ce folosesc scenele si prefab-urile salvate
+        var used = new HashSet<string>();
+        foreach (var guid in AssetDatabase.FindAssets("t:Scene t:Prefab", new[] { "Assets" }))
+            foreach (var dep in AssetDatabase.GetDependencies(AssetDatabase.GUIDToAssetPath(guid), true))
+                if (dep.StartsWith(RoadDir + "/")) used.Add(dep);
+
+        // ... si scenele deschise acum, cu tot cu modificarile nesalvate
+        var liveIds = new HashSet<string>();
+        for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+        {
+            var scene = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
+            if (!scene.isLoaded) continue;
+            foreach (var obj in EditorUtility.CollectDependencies(scene.GetRootGameObjects()))
+            {
+                var p = obj != null ? AssetDatabase.GetAssetPath(obj) : null;
+                if (!string.IsNullOrEmpty(p) && p.StartsWith(RoadDir + "/")) used.Add(p);
+            }
+            foreach (var root in scene.GetRootGameObjects())
+                foreach (var road in root.GetComponentsInChildren<FestivalRoad>(true))
+                    if (!string.IsNullOrEmpty(road.id)) liveIds.Add(road.id);
+        }
+
+        // Id-ul drumului e a doua parte din nume: Road_<id>_<parte>
+        string IdOf(string path)
+        {
+            var parts = System.IO.Path.GetFileNameWithoutExtension(path).Split('_');
+            return parts.Length >= 3 ? parts[1] : null;
+        }
+        foreach (var p in used) { var id = IdOf(p); if (id != null) liveIds.Add(id); }
+
+        foreach (var guid in AssetDatabase.FindAssets("", new[] { RoadDir }))
+        {
+            var path = AssetDatabase.GUIDToAssetPath(guid);
+            if (AssetDatabase.IsValidFolder(path) || used.Contains(path)) continue;
+            bool isState = path.EndsWith("_Stare.txt");
+            // Fisierul de stare ramane cat timp drumul lui exista undeva
+            if (isState && liveIds.Contains(IdOf(path))) continue;
+            result.Add(path);
+            var fi = new System.IO.FileInfo(path);
+            if (fi.Exists) bytes += fi.Length;
+        }
+        result.Sort(System.StringComparer.Ordinal);
+        return result;
+    }
+
     // ---------------------------------------------------------------- Materiale
 
     static void EnsureFolders()
