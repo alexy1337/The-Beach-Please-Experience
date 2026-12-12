@@ -187,32 +187,45 @@ public class FestivalRoadEditor : Editor
         return poles;
     }
 
-    public static void Build(FestivalRoad road)
+    public static void Build(FestivalRoad road) => Generate(road, false);
+
+    // onlyMeshes = true: nu atinge Undo si nici obiectele din scena (doar daca lipseste o parte);
+    // rescrie doar mesh-urile, ca sa se potriveasca din nou cu setarile drumului. Folosit dupa
+    // Undo/Redo si la deschiderea scenei (vezi FestivalRoadSync).
+    static void Generate(FestivalRoad road, bool onlyMeshes)
     {
         var pts = road.GetPoints();
         if (pts.Count < 2)
         {
-            EditorUtility.DisplayDialog("Prea putine puncte", "Un drum are nevoie de cel putin 2 puncte (Shift + click pe harta).", "OK");
+            if (!onlyMeshes)
+                EditorUtility.DisplayDialog("Prea putine puncte", "Un drum are nevoie de cel putin 2 puncte (Shift + click pe harta).", "OK");
             return;
         }
 
         EnsureFolders();
-        // Fiecare drum are nevoie de un cod unic (copiile facute cu Ctrl+D il mostenesc).
-        bool duplicate = false;
-        foreach (var other in Object.FindObjectsByType<FestivalRoad>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-            if (other != road && other.id == road.id) { duplicate = true; break; }
-        if (string.IsNullOrEmpty(road.id) || duplicate)
+        Transform container;
+        if (onlyMeshes)
         {
-            Undo.RecordObject(road, "Id drum");
-            road.id = System.Guid.NewGuid().ToString("N").Substring(0, 8);
-            EditorUtility.SetDirty(road);
+            container = road.transform.Find("_Generated");
+            if (container == null) return;
         }
+        else
+        {
+            // Fiecare drum are nevoie de un cod unic (copiile facute cu Ctrl+D il mostenesc).
+            if (string.IsNullOrEmpty(road.id) || HasDuplicateId(road))
+            {
+                Undo.RecordObject(road, "Id drum");
+                road.id = System.Guid.NewGuid().ToString("N").Substring(0, 8);
+                EditorUtility.SetDirty(road);
+            }
 
-        ClearGenerated(road);
-        var container = new GameObject("_Generated");
-        Undo.RegisterCreatedObjectUndo(container, "Construieste drumul");
-        container.transform.SetParent(road.transform, false);
-        var toLocal = container.transform.worldToLocalMatrix;
+            ClearGenerated(road);
+            var go = new GameObject("_Generated");
+            Undo.RegisterCreatedObjectUndo(go, "Construieste drumul");
+            go.transform.SetParent(road.transform, false);
+            container = go.transform;
+        }
+        var toLocal = container.worldToLocalMatrix;
 
         var allPoles = ComputePoles(road, out var samples, out var cum, out float total);
 
@@ -220,19 +233,16 @@ public class FestivalRoadEditor : Editor
         var cyl = Resources.GetBuiltinResource<Mesh>("Cylinder.fbx");
         var sph = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
 
+        string baseName = RoadDir + "/Road_" + road.id;
+
         // Pavaj
+        Mesh paving = null;
         if (road.pavaj)
         {
             float y = 0.03f + (Mathf.Abs(road.id.GetHashCode()) % 5) * 0.004f; // evita palpairea la intersectii
-            var mesh = StripMesh(samples, cum, road.latime, y, toLocal);
-            mesh = SaveMesh(mesh, RoadDir + "/Road_" + road.id + "_Pavaj.asset");
-            var go = new GameObject("Pavaj");
-            go.transform.SetParent(container.transform, false);
-            go.AddComponent<MeshFilter>().sharedMesh = mesh;
-            go.AddComponent<MeshRenderer>().sharedMaterial = PavingMat();
-            go.AddComponent<MeshCollider>().sharedMesh = mesh;
-            AddTeleportArea(go);
+            paving = StripMesh(samples, cum, road.latime, y, toLocal);
         }
+        Part(container, "Pavaj", paving, PavingMat(), baseName + "_Pavaj.asset", true);
 
         // Stalpi (fara cei scosi cu Ctrl + click)
         var poles = new List<Pole>();
@@ -269,16 +279,74 @@ public class FestivalRoadEditor : Editor
             }
         }
 
-        string baseName = RoadDir + "/Road_" + road.id;
-        Combined(container.transform, "Stalpi", poleParts, LitMat("M_Road_Pole", new Color(0.08f, 0.08f, 0.09f), 0.5f, 0.6f), baseName + "_Stalpi.asset");
-        Combined(container.transform, "Becuri_Roz", pinkParts, EmissiveMat("M_Road_BulbPink", new Color(1f, 0.2f, 0.7f), 4f), baseName + "_Roz.asset");
-        Combined(container.transform, "Becuri_Albe", whiteParts, EmissiveMat("M_Road_BulbWhite", new Color(1f, 0.95f, 0.9f), 3f), baseName + "_Albe.asset");
-        Combined(container.transform, "Ghirlande_Fir", wireParts, LitMat("M_Road_Wire", new Color(0.05f, 0.05f, 0.05f), 0.3f, 0f), baseName + "_Fir.asset");
-        Combined(container.transform, "Ghirlande_Becuri", garlandParts, EmissiveMat("M_Road_GarlandBulb", new Color(1f, 0.75f, 0.45f), 3f), baseName + "_Ghirlande.asset");
+        Part(container, "Stalpi", Combine("Stalpi", poleParts), LitMat("M_Road_Pole", new Color(0.08f, 0.08f, 0.09f), 0.5f, 0.6f), baseName + "_Stalpi.asset", false);
+        Part(container, "Becuri_Roz", Combine("Becuri_Roz", pinkParts), EmissiveMat("M_Road_BulbPink", new Color(1f, 0.2f, 0.7f), 4f), baseName + "_Roz.asset", false);
+        Part(container, "Becuri_Albe", Combine("Becuri_Albe", whiteParts), EmissiveMat("M_Road_BulbWhite", new Color(1f, 0.95f, 0.9f), 3f), baseName + "_Albe.asset", false);
+        Part(container, "Ghirlande_Fir", Combine("Ghirlande_Fir", wireParts), LitMat("M_Road_Wire", new Color(0.05f, 0.05f, 0.05f), 0.3f, 0f), baseName + "_Fir.asset", false);
+        Part(container, "Ghirlande_Becuri", Combine("Ghirlande_Becuri", garlandParts), EmissiveMat("M_Road_GarlandBulb", new Color(1f, 0.75f, 0.45f), 3f), baseName + "_Ghirlande.asset", false);
 
+        WriteState(road);
         AssetDatabase.SaveAssets();
-        EditorSceneManager.MarkSceneDirty(road.gameObject.scene);
-        Debug.Log("Drum construit: " + road.name + ", " + total.ToString("0") + " m, " + poles.Count + " stalpi.");
+        if (!onlyMeshes)
+        {
+            EditorSceneManager.MarkSceneDirty(road.gameObject.scene);
+            Debug.Log("Drum construit: " + road.name + ", " + total.ToString("0") + " m, " + poles.Count + " stalpi.");
+        }
+    }
+
+    static bool HasDuplicateId(FestivalRoad road)
+    {
+        foreach (var other in Object.FindObjectsByType<FestivalRoad>(FindObjectsInactive.Include))
+            if (other != road && other.id == road.id) return true;
+        return false;
+    }
+
+    // ---------------------------------------------------------------- Sincronizare
+    // Mesh-urile se salveaza pe disc imediat, dar setarile drumului (de ex. stalpiScosi) abia cand
+    // se salveaza scena, iar Ctrl+Z le intoarce doar pe ele. Ca sa nu ramana mesh-uri care nu se
+    // potrivesc cu scena, fiecare constructie scrie langa mesh-uri o "semnatura" a setarilor.
+    // Dupa Undo/Redo si la deschiderea scenei, drumurile cu alta semnatura sunt regenerate.
+
+    static string StatePath(FestivalRoad road) => RoadDir + "/Road_" + road.id + "_Stare.txt";
+
+    static string Signature(FestivalRoad road)
+    {
+        var inv = System.Globalization.CultureInfo.InvariantCulture;
+        var sb = new System.Text.StringBuilder();
+        sb.Append(road.id).Append('|');
+        foreach (var p in road.GetPoints()) sb.Append(p.ToString("F3", inv)).Append(';');
+        sb.Append('|').Append(road.latime.ToString(inv)).Append(road.netezire).Append(road.pavaj)
+          .Append(road.distantaStalpi.ToString(inv)).Append(road.inaltimeStalp.ToString(inv))
+          .Append(road.departareDeMargine.ToString(inv)).Append(road.ghirlande)
+          .Append(road.lasareGhirlanda.ToString(inv)).Append(road.becuriPeDeschidere).Append('|');
+        var scosi = new List<string>(road.stalpiScosi);
+        scosi.Sort(System.StringComparer.Ordinal);
+        sb.Append(string.Join(",", scosi));
+        return Hash128.Compute(sb.ToString()).ToString();
+    }
+
+    static void WriteState(FestivalRoad road)
+    {
+        var path = StatePath(road);
+        var sig = Signature(road);
+        if (System.IO.File.Exists(path) && System.IO.File.ReadAllText(path).Trim() == sig) return;
+        System.IO.File.WriteAllText(path, sig + "\n");
+        AssetDatabase.ImportAsset(path);
+    }
+
+    internal static void SyncAll()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return;
+        foreach (var road in Object.FindObjectsByType<FestivalRoad>(FindObjectsInactive.Include))
+        {
+            if (string.IsNullOrEmpty(road.id) || road.transform.Find("_Generated") == null) continue;
+            if (HasDuplicateId(road)) continue; // se rezolva la urmatorul "Construieste drumul"
+            var path = StatePath(road);
+            if (!System.IO.File.Exists(path)) continue; // construit inainte de fisierul de stare
+            if (System.IO.File.ReadAllText(path).Trim() == Signature(road)) continue;
+            Generate(road, true);
+            Debug.Log("Drum resincronizat cu scena: " + road.name);
+        }
     }
 
     static void AddGarland(Vector3 a, Vector3 b, float sag, int bulbs, Matrix4x4 toLocal, Mesh cube, Mesh sph,
@@ -345,19 +413,45 @@ public class FestivalRoadEditor : Editor
 
     static CombineInstance CI(Mesh m, Matrix4x4 mat) => new CombineInstance { mesh = m, transform = mat };
 
-    static void Combined(Transform parent, string name, List<CombineInstance> parts, Material mat, string path)
+    static Mesh Combine(string name, List<CombineInstance> parts)
     {
-        if (parts.Count == 0) return;
+        if (parts.Count == 0) return null;
         var m = new Mesh { name = name, indexFormat = IndexFormat.UInt32 };
         m.CombineMeshes(parts.ToArray(), true, true);
         m.RecalculateBounds();
-        m = SaveMesh(m, path);
-        var go = new GameObject(name);
-        go.transform.SetParent(parent, false);
-        go.AddComponent<MeshFilter>().sharedMesh = m;
-        var r = go.AddComponent<MeshRenderer>();
-        r.sharedMaterial = mat;
-        r.shadowCastingMode = ShadowCastingMode.Off;
+        return m;
+    }
+
+    // Salveaza mesh-ul in asset si il pune pe copilul 'name' din _Generated (il creeaza daca lipseste).
+    // mesh == null: partea nu mai are nimic; daca obiectul exista deja (dupa Undo), asset-ul lui se goleste.
+    static void Part(Transform container, string name, Mesh mesh, Material mat, string path, bool paving)
+    {
+        var child = container.Find(name);
+        if (mesh == null)
+        {
+            if (child == null) return;
+            mesh = new Mesh { name = name };
+        }
+        mesh = SaveMesh(mesh, path);
+        if (child == null)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(container, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = mat;
+            if (paving)
+            {
+                go.AddComponent<MeshCollider>().sharedMesh = mesh;
+                AddTeleportArea(go);
+            }
+            else r.shadowCastingMode = ShadowCastingMode.Off;
+            return;
+        }
+        var mf = child.GetComponent<MeshFilter>();
+        if (mf != null && mf.sharedMesh != mesh) mf.sharedMesh = mesh;
+        var mc = child.GetComponent<MeshCollider>();
+        if (mc != null) { mc.sharedMesh = null; mc.sharedMesh = mesh; } // colliderul nu vede singur mesh-ul schimbat
     }
 
     // Teleportul merge pe pavaj. Clasa are alt namespace in versiuni diferite de XRI.
@@ -564,6 +658,8 @@ public class FestivalRoadEditor : Editor
 
     static Mesh SaveMesh(Mesh m, string path)
     {
+        // Numele mesh-ului = numele fisierului, altfel Unity avertizeaza la fiecare salvare.
+        m.name = System.IO.Path.GetFileNameWithoutExtension(path);
         var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
         if (existing == null)
         {
@@ -581,9 +677,28 @@ public class FestivalRoadEditor : Editor
         for (int i = 0; i < m.subMeshCount; i++)
             existing.SetTriangles(m.GetTriangles(i), i, false);
         existing.RecalculateBounds();
+        existing.name = m.name;
         Object.DestroyImmediate(m);
         EditorUtility.SetDirty(existing); // altfel Unity reincarca versiunea veche la Play
         return existing;
+    }
+}
+
+// Pastreaza mesh-urile drumurilor potrivite cu scena dupa Undo/Redo, la deschiderea scenei si dupa recompilare.
+[InitializeOnLoad]
+static class FestivalRoadSync
+{
+    static FestivalRoadSync()
+    {
+        Undo.undoRedoPerformed += Schedule;
+        EditorSceneManager.sceneOpened += (s, mode) => Schedule();
+        Schedule();
+    }
+
+    static void Schedule()
+    {
+        EditorApplication.delayCall -= FestivalRoadEditor.SyncAll;
+        EditorApplication.delayCall += FestivalRoadEditor.SyncAll;
     }
 }
 #endif
