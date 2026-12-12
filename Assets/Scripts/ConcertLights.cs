@@ -77,9 +77,10 @@ public class ConcertLights : MonoBehaviour
     float phase, blend = 1f, patternTimer, strobeFlash, blinderFlash, burstUntil, burstCooldown, laserFade;
     int pattern, previousPattern, scheme, laserMode, beatsInPattern;
 
+    void Awake() => block = new MaterialPropertyBlock();
+
     void Start()
     {
-        block = new MaterialPropertyBlock();
         foreach (var h in heads) h.colorNow = palette[0];
         float laserR = Mathf.Tan(0.2f * Mathf.Deg2Rad) * laserLength;
         foreach (var e in lasers)

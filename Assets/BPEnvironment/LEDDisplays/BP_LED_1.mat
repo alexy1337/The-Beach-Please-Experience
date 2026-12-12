@@ -27,12 +27,12 @@ Material:
     m_TexEnvs:
     - _BaseMap:
         m_Texture: {fileID: 8400000, guid: b28d2a66792b1423d97bec0e6308c89c, type: 2}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
+        m_Scale: {x: -1, y: -1}
+        m_Offset: {x: 1, y: 1}
     - _MainTex:
         m_Texture: {fileID: 8400000, guid: b28d2a66792b1423d97bec0e6308c89c, type: 2}
-        m_Scale: {x: 1, y: 1}
-        m_Offset: {x: 0, y: 0}
+        m_Scale: {x: -1, y: -1}
+        m_Offset: {x: 1, y: 1}
     m_Ints: []
     m_Floats:
     - _AddPrecomputedVelocity: 0
