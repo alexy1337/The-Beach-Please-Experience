@@ -98,7 +98,25 @@ Fișiere: `Assets/Scripts/FestivalRoad.cs` și `Assets/Editor/FestivalRoadEditor
 ## Probleme deschise
 1. **Ghirlandele trec peste golul lăsat de un stâlp scos.** Rămâne o singură deschidere de 16 m în loc de două de 8 m. Utilizatorul n-a decis încă dacă vrea gol sau alt comportament.
 2. **Avertismentul „tracking origin Floor not supported, using Device”.** De verificat în cască dacă înălțimea e corectă.
-3. **Setlist-uri în lucru, fără commit (la 2026-12-12).** Fișiere: `Assets/Scripts/StageSetlist.cs`, `ArtistSetlist.cs`, `Assets/BPEnvironment/Setlists/` și videoclipurile din `Videos/Artists/` (Don Toliver, Lil Uzi Vert, NOUA UNSPE). `StageSetlist` folosește un singur VideoPlayer pe scenă și copiază imaginea pe celelalte ecrane.
+3. **Coliziuni incomplete.** Stâlpii drumurilor și stâlpii FOH au collidere, dar standurile care există doar pe textura hărții nu au obiecte 3D, deci nici coliziuni.
+4. **Luminile de concert nu au fost testate în cască** (90 fps, cât de puternice par fasciculele).
+
+## Muzică: setlist-uri pe scene
+- Câte un artist pe scenă: Main (`_Stages/StageA`) = Lil Uzi Vert, Nibiru (`_Stages/Stage_Ring_StageC`) = NOUA UNSPE, Essence (`StageB`) = Don Toliver.
+- `ArtistSetlist` (ScriptableObject, în `Assets/BPEnvironment/Setlists/`) ține lista de clipuri. Videoclipurile stau în `Assets/BPEnvironment/Videos/Artists/<artist>/` (LFS).
+- `StageSetlist`: un singur VideoPlayer decodează, celelalte ecrane primesc imaginea prin `Graphics.Blit`. Pauză de 2 s între piese, cu ecranele negre.
+- Rolloff-ul audio e Custom, cu un prag minim (`FarVolume = 0.003`). Fără el, Unity virtualizează sursele care nu se aud, `GetOutputData` dă zero și luminile nu mai reacționează de departe.
+
+## Lumini de concert
+- Meniul „Beach Please → Build Concert Lights” (`Assets/Editor/ConcertLightsBuilder.cs`) recreează `_ConcertLights`: Lights_Main (alb-verde), Lights_Nibiru (mov/roz, cu 3 lasere) și Lights_Essence (cald/auriu).
+- `StageMusic` analizează sunetul scenei (nivel, bas, beat) și compensează atenuarea cu distanța. `ConcertLights` comandă după aceste valori moving heads, stroboscoape, blindere, lasere și lumina pe public.
+- Nu sunt lumini reale: totul e desenat cu shaderele `BeachPlease/ConcertBeam` (con aditiv) și `BeachPlease/ConcertGlow`, din `Assets/BPEnvironment/ConcertLights/`. Pipeline-ul activ (Performance URP, Low) nu are lumini adiționale.
+
+## Drumuri după harta de sol
+- Harta: `Assets/Textures/Beach_Please_harta_sol_Unity.png`, pe planul HartaSol (X de la -81.93, lățime 166.3; Z până la 74.69, înălțime 155.5).
+- 36 de drumuri `Harta_*` sub `_Roads` (41 în total), extrase din hartă și parțial trasate manual. Scripturile de extracție au fost temporare și nu sunt în proiect.
+- Stâlpii de pe pavajul altui drum sau din obiecte au fost scoși prin `stalpiScosi`, inclusiv câțiva de pe Drum_1 și Drum_2.
+- `FestivalRoadEditor` pune un CapsuleCollider pe fiecare stâlp la construire. Stâlpii FOH din `Stage_Ring` au BoxCollider.
 
 ## Istoric (commit-uri din sesiunea 2026-12-12)
 - `c30d1cc`: drumurile, `FestivalRoadEditor` (redenumit din `FestivalRoadEditor_1.cs` prin AssetDatabase, cu același GUID), mesh-urile și materialele generate; `.claude/skills/` în `.gitignore`.
@@ -108,3 +126,5 @@ Fișiere: `Assets/Scripts/FestivalRoad.cs` și `Assets/Editor/FestivalRoadEditor
 - `fc19963`: videoclipul pe toate cele 13 ecrane Essence și sunetul 3D.
 - `2d0600d`: StageB pusă în BeachPlease_Main.
 - `64bda90` (utilizatorul): drumuri, pavaj și ghirlande; XR Device Simulator dezactivat.
+- `6f5b182`: setlist-uri pe cele trei scene.
+- `6b48c52`: lumini de concert, 36 de drumuri după harta de sol, collidere pe stâlpi; șterse 244 de mesh-uri de drum nefolosite (56 MB).
