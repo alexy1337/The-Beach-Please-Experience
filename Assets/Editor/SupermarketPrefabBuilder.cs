@@ -43,6 +43,16 @@ public static class SupermarketPrefabBuilder
                 GameObjectUtility.SetStaticEditorFlags(
                     r.gameObject,
                     flags | StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
+
+                string n = r.gameObject.name;
+                if (n.Contains("Wall") || n.Contains("Gondola") || n.Contains("Endcap") ||
+                    n.Contains("Checkout") || n.Contains("Fridge") || n.Contains("Freezer") ||
+                    n.Contains("Pallet") || n.Contains("Crate") || n.Contains("Island") ||
+                    n.Contains("Roof") || n.Contains("Gable"))
+                {
+                    if (r.gameObject.GetComponent<Collider>() == null)
+                        r.gameObject.AddComponent<BoxCollider>();
+                }
             }
             PrefabUtility.SaveAsPrefabAsset(contents, PrefabPath);
         }
