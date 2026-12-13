@@ -181,3 +181,6 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# Skill-uri locale Claude (se reinstaleaza cu 'unity skill install')
+/.claude/skills/
