@@ -128,7 +128,7 @@ public static class CrowdBuilder
         return true;
     }
 
-    static CrowdGroup.Person NewPerson(System.Random rnd, Vector3 pos, float yaw, int mesh, bool front)
+    internal static CrowdGroup.Person NewPerson(System.Random rnd, Vector3 pos, float yaw, int mesh, bool front)
     {
         float R() => (float)rnd.NextDouble();
         var shirts = new[]
