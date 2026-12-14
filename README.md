@@ -29,4 +29,4 @@ Our goal is to combine virtual reality, 3D environment design and interactive te
 
 Currently in development as a collaborative hackaton project.
 
-This is an unofficial project inspired by the Beach, Please! festival.
+This is an unofficial project inspired by the Beach, Please! festival. Made at the HackStage 2026 hackathon.
